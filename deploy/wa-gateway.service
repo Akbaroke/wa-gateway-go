@@ -1,0 +1,23 @@
+[Unit]
+Description=WA Gateway Go
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=wa-gateway
+Group=wa-gateway
+WorkingDirectory=/opt/wa-gateway
+EnvironmentFile=/opt/wa-gateway/.env
+ExecStart=/opt/wa-gateway/wa-gateway
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/wa-gateway
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

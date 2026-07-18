@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>WA Gateway Manager</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="hero">
+      <nav class="nav">
+        <div class="brand">
+          <span class="brand-mark">WA</span>
+          <div>
+            <strong>WA Gateway</strong>
+            <span>Go · PostgreSQL · Multi Session</span>
+          </div>
+        </div>
+        <span id="health" class="health">Checking…</span>
+      </nav>
+
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">Dashboard Operasional</span>
+          <h1>Kelola WhatsApp gateway lebih rapi.</h1>
+          <p>Tambah sesi, scan QR, pantau koneksi, dan tes kirim pesan dari satu panel yang clean.</p>
+        </div>
+        <div class="stats-card" aria-label="Ringkasan sesi">
+          <div><span id="stat-total">0</span><small>Total sesi</small></div>
+          <div><span id="stat-connected">0</span><small>Connected</small></div>
+          <div><span id="stat-pending">0</span><small>Pending QR</small></div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel sessions-panel">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Sessions</span>
+            <h2>Sesi WhatsApp</h2>
+            <p>Tambahkan akun, scan QR, lalu gunakan sesi untuk pengiriman.</p>
+          </div>
+          <form id="session-form" class="inline-form">
+            <input id="session-name" name="name" placeholder="contoh: sales_01" minlength="3" maxlength="50" required>
+            <button type="submit">Tambah sesi</button>
+          </form>
+        </div>
+        <div id="sessions" class="session-grid"></div>
+        <div id="sessions-empty" class="empty">Belum ada sesi. Buat sesi pertama untuk menampilkan QR.</div>
+      </section>
+
+      <section class="test-grid">
+        <div class="panel form-card">
+          <div class="form-title">
+            <span class="icon-bubble">✦</span>
+            <div><h2>Kirim Teks</h2><p>Uji pesan plain text ke nomor personal.</p></div>
+          </div>
+          <form id="text-form" class="stack-form">
+            <label>Sesi<select name="session" class="session-select" required></select></label>
+            <label>Nomor tujuan<input name="to" placeholder="628123456789" required></label>
+            <label>Pesan<textarea name="text" rows="4" maxlength="4096" placeholder="Tulis pesan..." required></textarea></label>
+            <button type="submit">Kirim pesan</button>
+          </form>
+        </div>
+
+        <div class="panel form-card">
+          <div class="form-title">
+            <span class="icon-bubble alt">↗</span>
+            <div><h2>Kirim Gambar</h2><p>Upload gambar lokal dengan caption opsional.</p></div>
+          </div>
+          <form id="image-form" class="stack-form">
+            <label>Sesi<select name="session" class="session-select" required></select></label>
+            <label>Nomor tujuan<input name="to" placeholder="628123456789" required></label>
+            <label>Caption<input name="caption" placeholder="Opsional"></label>
+            <label>Gambar<input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required></label>
+            <button type="submit">Kirim gambar</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel logs-panel">
+        <div class="section-head compact">
+          <div>
+            <span class="section-kicker">Logs</span>
+            <h2>Riwayat Testing</h2>
+            <p>20 pengiriman terbaru.</p>
+          </div>
+          <button id="refresh-logs" class="secondary">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Waktu</th><th>Sesi</th><th>Tujuan</th><th>Tipe</th><th>Status</th><th>ID/Error</th></tr></thead>
+            <tbody id="logs"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="qr-dialog">
+    <button id="close-qr" class="dialog-close" aria-label="Tutup">×</button>
+    <span class="section-kicker">Pairing</span>
+    <h2>Scan QR WhatsApp</h2>
+    <p>Buka WhatsApp → Perangkat tertaut → Tautkan perangkat.</p>
+    <img id="qr-image" alt="QR WhatsApp">
+    <p id="qr-session" class="muted"></p>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+</body>
+</html>

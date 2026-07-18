@@ -1,0 +1,85 @@
+openapi: 3.1.0
+info:
+  title: WA Gateway API
+  version: 1.0.0
+  description: Minimal multi-session WhatsApp gateway. This uses the unofficial WhatsApp Web protocol.
+servers:
+  - url: https://wa.example.com
+security:
+  - ApiKey: []
+paths:
+  /healthz:
+    get:
+      security: []
+      responses:
+        '200': {description: Healthy}
+  /api/v1/sessions:
+    get:
+      responses:
+        '200': {description: Session list}
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties: {name: {type: string, example: sales_01}}
+      responses:
+        '201': {description: Session created}
+  /api/v1/sessions/{name}/connect:
+    post:
+      parameters:
+        - {in: path, name: name, required: true, schema: {type: string}}
+      responses:
+        '200': {description: Connected or QR generation started}
+  /api/v1/sessions/{name}/disconnect:
+    post:
+      parameters:
+        - {in: path, name: name, required: true, schema: {type: string}}
+      responses:
+        '200': {description: Disconnected without logout}
+  /api/v1/sessions/{name}:
+    delete:
+      parameters:
+        - {in: path, name: name, required: true, schema: {type: string}}
+      responses:
+        '200': {description: Logged out and deleted}
+  /api/v1/messages/text:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [session, to, text]
+              properties:
+                session: {type: string, example: sales_01}
+                to: {type: string, example: '628123456789'}
+                text: {type: string, example: Halo dari service lain}
+      responses:
+        '200': {description: Sent}
+  /api/v1/messages/image:
+    post:
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [session, to, image]
+              properties:
+                session: {type: string}
+                to: {type: string}
+                caption: {type: string}
+                image: {type: string, format: binary}
+      responses:
+        '200': {description: Sent}
+components:
+  securitySchemes:
+    ApiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
